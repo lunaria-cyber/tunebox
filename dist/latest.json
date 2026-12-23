@@ -1,0 +1,21 @@
+{
+ "version": "9.40.1",
+ "notes": "Playback that keeps going (new YouTube client, mirrors, other services, download-then-play, mid-song recovery), faster startup and theme switching, phone/desktop UI fixes, safer backup and restore.",
+ "assets": [
+  {
+   "name": "Tunebox.apk",
+   "size": 1476408,
+   "url": "Tunebox.apk"
+  },
+  {
+   "name": "Tunebox.exe",
+   "size": 4035024,
+   "url": "Tunebox.exe"
+  },
+  {
+   "name": "Tunebox-32bit.exe",
+   "size": 4058064,
+   "url": "Tunebox-32bit.exe"
+  }
+ ]
+}

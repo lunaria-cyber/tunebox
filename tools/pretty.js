@@ -1,0 +1,1 @@
+const fs=require('fs'),p=require('prettier');(async()=>{for(const f of process.argv.slice(2)){const s=fs.readFileSync(f,'utf8');try{fs.writeFileSync(f,await p.format(s,{parser:f.endsWith('.css')?'css':'babel',printWidth:110}))}catch(e){console.log('FAIL',f,e.message.slice(0,200))}}})();

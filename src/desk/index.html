@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Tunebox</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="desktop.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gradRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--cyan)"/><stop offset="1" style="stop-color:var(--mag)"/></linearGradient>
+</defs></svg>
+<script>
+// paint the saved theme before anything else so the loading screen matches it
+try { var tv = localStorage.getItem("themeVars"), ta = JSON.parse(localStorage.getItem("themeAttrs") || "{}");
+if (tv) { document.body.setAttribute("style", tv); var m = /--bgc:\s*([^;]+)/.exec(tv); if (m) document.documentElement.style.background = m[1]; }
+for (var k in ta) document.body.setAttribute("data-" + k, ta[k]);
+var tc = localStorage.getItem("themeCls75"); if (tc) tc.split(" ").forEach(function (c) { if (c) document.body.classList.add(c); });
+} catch (e) { }
+document.body.classList.add("booting");
+</script>
+<div id="boot">
+<div class="bglow"><i></i><i></i><i></i></div>
+<div class="in">
+<div class="mark">
+<svg class="ring" viewBox="0 0 120 120"><defs><linearGradient id="bootG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--cyan)"/><stop offset="1" style="stop-color:var(--mag)"/></linearGradient></defs>
+<circle cx="60" cy="60" r="54" class="track"/><circle cx="60" cy="60" r="54" class="arc" id="bootArc"/><circle cx="60" cy="60" r="44" class="dash"/></svg>
+<div class="bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+</div>
+<div class="word"><span>T</span><span>U</span><span>N</span><span>E</span><span>B</span><span>O</span><span>X</span></div>
+<div class="tag">MUSIC · RADIO · PODCASTS</div>
+<div class="prog"><i id="bootBar"></i></div>
+<div class="ln"><span id="bootLn">Starting up</span><b id="bootPct">0%</b></div>
+</div>
+<div class="foot"><span id="bootTip"></span><span class="ver">v7.0</span></div>
+</div>
+<div id="bg"><div id="aurora"><i></i><i></i><i></i></div><canvas id="stars"></canvas><div id="grid"></div></div>
+<div id="scan"></div>
+<div id="app">
+<header>
+<div class="logo">
+<h1 data-t="TUNEBOX">TUNEBOX</h1>
+<div class="sys"><span class="dot" id="netDot"></span><span id="sysLine">SYS://AUDIO.CORE v7.0 · ONLINE</span></div>
+</div>
+<button class="hbtn" id="hdrTransfers" title="Transfers"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg><span class="badge" id="hdrBadge" style="display:none">0</span></button>
+</header>
+<main>
+<section class="view active" id="v-home"><div id="homeOut"></div></section>
+<section class="view idle" id="v-search">
+<div style="position:sticky;top:0;z-index:4;padding-top:4px;padding-bottom:8px;background:linear-gradient(var(--bg) 80%,transparent)">
+<div class="seg seg5" id="srcSeg" style="margin-bottom:8px"><div class="pill"></div><button data-src="songs" class="on">Songs</button><button data-src="videos">Videos</button><button data-src="albums">Albums</button><button data-src="artists">Artists</button><button data-src="playlists">Playlists</button></div>
+<form id="searchForm" style="position:relative">
+<div class="field">
+<svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+<input id="q" type="search" placeholder="Search songs, artists, albums, playlists…" autocomplete="off" enterkeyhint="search">
+<button type="button" class="ib" id="qClear" style="display:none;width:34px"><svg viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+<button type="submit" class="btn small">Scan</button>
+</div>
+<div id="sugg"></div>
+</form>
+<div class="chips scroll" id="history"></div>
+</div>
+<div id="results"></div>
+</section>
+<section class="view" id="v-discover">
+<div style="position:sticky;top:0;z-index:4;padding-top:4px;padding-bottom:8px;background:linear-gradient(var(--bg) 80%,transparent)">
+<div class="seg seg5" id="discSeg"><div class="pill"></div><button data-d="foryou" class="on">For You</button><button data-d="charts">Charts</button><button data-d="moods">Moods</button><button data-d="new">New</button><button data-d="radio">Radio</button></div>
+<select id="ccSel" class="btn ghost small" style="height:36px;margin-top:8px;width:100%;-webkit-appearance:none;appearance:none;padding:0 12px;text-align:left"></select>
+</div>
+<div id="discOut"></div>
+</section>
+<section class="view" id="v-import">
+<div class="label">Link import <span class="r">YouTube · Spotify</span></div>
+<div class="hud card">
+<div class="srcs">
+<div class="src"><svg viewBox="0 0 24 24" style="color:#ff3b5c"><path d="M21.6 7.2a2.5 2.5 0 00-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 002.4 7.2 26 26 0 002 12a26 26 0 00.4 4.8 2.5 2.5 0 001.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 001.8-1.8A26 26 0 0022 12a26 26 0 00-.4-4.8zM10 15V9l5.2 3z"/></svg>Videos · playlists</div>
+<div class="src"><svg viewBox="0 0 24 24" style="color:#1ed760"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm4.6 14.4a.6.6 0 01-.9.2c-2.4-1.5-5.3-1.8-8.8-1a.6.6 0 11-.3-1.2c3.8-.9 7.1-.5 9.8 1.1.3.2.4.6.2.9zm1.2-2.7a.8.8 0 01-1 .3c-2.7-1.7-6.9-2.2-10.1-1.2a.8.8 0 11-.5-1.5c3.7-1.1 8.3-.6 11.4 1.4.4.2.5.7.2 1zm.1-2.8C14.7 9 9.4 8.8 6.3 9.7a.9.9 0 11-.5-1.8c3.5-1.1 9.4-.8 13.1 1.4a.9.9 0 01-1 1.6z"/></svg>Tracks · albums · playlists</div>
+</div>
+<div class="field"><svg viewBox="0 0 24 24"><path d="M3.9 12a3.1 3.1 0 013.1-3.1h4V7H7a5 5 0 000 10h4v-1.9H7A3.1 3.1 0 013.9 12zM8 13h8v-2H8v2zm9-6h-4v1.9h4a3.1 3.1 0 010 6.2h-4V17h4a5 5 0 000-10z"/></svg>
+<input id="link" placeholder="Paste a YouTube or Spotify link" autocomplete="off"><button class="ib" id="pasteBtn" title="Paste" style="width:36px"><svg viewBox="0 0 24 24"><path d="M19 2h-4.18C14.4.84 13.3 0 12 0S9.6.84 9.18 2H5a2 2 0 00-2 2v16a2 2 0 002 2h14a2 2 0 002-2V4a2 2 0 00-2-2zm-7 0a1 1 0 110 2 1 1 0 010-2zm7 18H5V4h2v3h10V4h2v16z"/></svg></button></div>
+<button class="btn full" id="analyzeBtn" style="margin-top:10px"><svg viewBox="0 0 24 24"><path d="M12 2 4 6v6c0 5 3.4 9.7 8 11 4.6-1.3 8-6 8-11V6l-8-4zm-1.5 15L6 12.5l1.4-1.4 3.1 3.1 6.1-6.1L18 9.5 10.5 17z"/></svg>Analyze link</button>
+<p style="margin:12px 0 0;font-size:14px">Tip: in the Spotify or YouTube app, tap <b>Share</b> and choose <b>Tunebox</b>. Spotify songs are matched to the same song on YouTube and stream right away.</p>
+</div>
+<div id="importOut"></div>
+<div class="label">Device files</div>
+<div class="hud card">
+<p>Add music that's already on your phone (MP3, M4A, FLAC, OGG, WAV…). Files are copied into Tunebox's library.</p>
+<button class="btn ghost full" id="pickBtn"><svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2zm-1 8h-3v3h-2v-3h-3v-2h3V9h2v3h3v2z"/></svg>Add files from phone</button>
+</div>
+<div class="label" id="transfersLbl">Transfers <span class="r" id="trCount"></span></div>
+<div id="transfers" class="list"></div>
+</section>
+<section class="view" id="v-library">
+<div style="position:sticky;top:0;z-index:4;padding-top:4px;padding-bottom:8px;background:linear-gradient(var(--bg) 80%,transparent)">
+<div class="seg" id="libSeg"><div class="pill"></div><button data-l="songs" class="on">Songs</button><button data-l="playlists">Playlists</button><button data-l="stats">Stats</button></div>
+</div>
+<div id="libSongs">
+<div class="row2" style="margin-bottom:8px">
+<div class="field" style="flex:1;height:44px"><svg viewBox="0 0 24 24"><path d="M10 18h4v-2h-4v2zM3 6v2h18V6H3zm3 7h12v-2H6v2z"/></svg><input id="lq" placeholder="Filter library"></div>
+<select id="sortSel" class="btn ghost small" style="height:44px;-webkit-appearance:none;appearance:none;padding:0 10px">
+<option value="added">Recent</option><option value="title">Title</option><option value="artist">Artist</option><option value="plays">Most played</option>
+</select>
+</div>
+<div class="row2" style="margin-bottom:6px">
+<button class="btn small" id="playAll"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Play all</button>
+<button class="btn small mag" id="shuffleAll"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg>Shuffle</button>
+<span class="stat" id="libCount" style="margin-left:auto"></span>
+</div>
+<div id="library" class="list"></div>
+</div>
+<div id="libPlaylists" style="display:none"></div>
+<div id="libStats" style="display:none"></div>
+</section>
+<section class="view" id="v-settings">
+<div class="label">Interface</div>
+<div class="hud" id="setUi"></div>
+<div class="label">Audio</div>
+<div class="hud" id="setAudio"></div>
+<div class="label">Lyrics &amp; video</div>
+<div class="hud" id="setLv"></div>
+<div class="label">Downloads</div>
+<div class="hud" id="setDl"></div>
+<div class="label">Tools</div>
+<div class="hud" id="setTools"></div>
+<div class="label">Storage</div>
+<div class="hud card" id="setStore"></div>
+<div class="label">Diagnostics <span class="r">activity log</span></div>
+<div class="hud"><div id="log"></div><div style="padding:0 10px 10px;display:flex;gap:8px"><button class="btn ghost small" id="logRefresh">Refresh</button><button class="btn ghost small" id="logClear">Clear</button></div></div>
+<p class="stat" style="text-align:center;margin:18px 0 8px">TUNEBOX v4.1 · personal use only</p>
+</section>
+<div id="page"><div class="pghead"><button class="back" id="pageBack"><svg viewBox="0 0 24 24" style="width:18px;height:18px"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>Back</button><span id="pageTitle" class="stat"></span></div><div id="pageBody"></div></div>
+</main>
+<div id="mini">
+<div id="miniProg"></div>
+<div id="miniArt"></div>
+<div class="meta"><div class="t" id="miniTitle"></div><div class="s" id="miniSub"></div></div>
+<button class="ib" id="miniPrev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+<button class="pp" id="miniPlay"></button>
+<button class="ib" id="miniNext"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+</div>
+<nav id="nav">
+<div id="navInd"></div>
+<button data-v="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h6v-6h2v6h6v-8h3L12 3z"/></svg>Home</button>
+<button data-v="search"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>Search</button>
+<button data-v="discover"><svg viewBox="0 0 24 24"><path d="M12 10.9a1.1 1.1 0 100 2.2 1.1 1.1 0 000-2.2zM12 2a10 10 0 100 20 10 10 0 000-20zm2.19 12.19L6 18l3.81-8.19L18 6l-3.81 8.19z"/></svg>Discover</button>
+<button data-v="library"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1014 17V7h4V3h-6z"/></svg>Library<span class="badge" id="navBadge" style="display:none"></span></button>
+<button data-v="settings"><svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 000-1.88l2.03-1.58a.49.49 0 00.12-.61l-1.92-3.32a.49.49 0 00-.59-.22l-2.39.96a7.03 7.03 0 00-1.62-.94l-.36-2.54A.48.48 0 0013.93 2h-3.84a.48.48 0 00-.48.41l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.49.49 0 00-.59.22L2.73 8.47a.48.48 0 00.12.61l2.03 1.58a7.07 7.07 0 000 1.88l-2.03 1.58a.49.49 0 00-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.25.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54a7.03 7.03 0 001.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32a.49.49 0 00-.12-.61l-2.01-1.58zM12 15.6A3.6 3.6 0 1112 8.4a3.6 3.6 0 010 7.2z"/></svg>System</button>
+</nav>
+</div>
+<div id="full" class="paused">
+<div class="top">
+<button class="cb" id="closeFull"><svg viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+<div class="mid">NOW PLAYING<small id="fullCtx">LIBRARY</small></div>
+<button class="cb" id="fullMore"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 100-4 2 2 0 000 4zm0 2a2 2 0 100 4 2 2 0 000-4zm0 6a2 2 0 100 4 2 2 0 000-4z"/></svg></button>
+</div>
+<div class="stage">
+<div class="orbit" id="orbit">
+<svg class="rings" viewBox="0 0 200 200">
+<g class="r1"><circle cx="100" cy="100" r="96" fill="none" style="stroke:var(--cyan)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="40 8 4 8"/></g>
+<g class="r2"><circle cx="100" cy="100" r="89" fill="none" style="stroke:var(--mag)" stroke-opacity=".6" stroke-width="2" stroke-dasharray="2 6"/></g>
+<g class="r3"><path d="M100 2 A98 98 0 0 1 198 100" fill="none" style="stroke:var(--vio)" stroke-width="3" stroke-linecap="round"/><path d="M100 198 A98 98 0 0 1 2 100" fill="none" style="stroke:var(--cyan)" stroke-width="3" stroke-linecap="round"/></g>
+</svg>
+<div class="disc" id="disc"></div>
+<div class="glare"></div>
+</div>
+<div id="vidWrap" class="ovl"><video id="vid" playsinline muted preload="auto"></video><div class="vidbar"><span id="vidInfo">VIDEO</span><button class="btn ghost small" id="vidSave">Save video</button><button class="btn ghost small" id="vidBig">Full screen</button></div></div>
+<div id="lyrPanel" class="ovl"><div class="lyrhead"><span id="lyrSrc" class="stat">LYRICS</span><span style="flex:1"></span>
+<button class="chip" id="lyrMinus">−0.5s</button><button class="chip" id="lyrPlus">+0.5s</button><button class="chip" id="lyrFind">Search</button></div><div id="lyrBody"></div></div>
+</div>
+<canvas id="spec"></canvas>
+<div class="trow"><button class="cb" id="artistBtn" title="Artist"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg></button>
+<div class="titles"><div class="ftitle" id="fullTitle"></div><div class="fsub" id="fullSub"></div></div>
+<button class="cb" id="likeBtn"><svg viewBox="0 0 24 24"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09A6 6 0 007.5 3 5.45 5.45 0 002 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5A5.45 5.45 0 0016.5 3z"/></svg></button></div>
+<div class="lyrline" id="lyrLine"></div>
+<div class="seek" id="seek"><div class="track"></div><div class="fill" id="seekFill"></div><div class="knob" id="seekKnob"></div></div>
+<div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+<div class="ctrls">
+<button class="cb" id="shuffleBtn"><svg viewBox="0 0 24 24"><path d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button>
+<button class="cb big" id="prevBtn"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+<div class="playwrap"><button class="play" id="playBtn"></button></div>
+<button class="cb big" id="nextBtn"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+<button class="cb" id="repeatBtn"></button>
+</div>
+<div class="extras" id="extras">
+<button id="lyrBtn"><svg viewBox="0 0 24 24"><path d="M3 5h18v2H3zm0 4h12v2H3zm0 4h18v2H3zm0 4h12v2H3z"/></svg>Lyrics</button>
+<button id="vidBtn"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h12a1 1 0 001-1v-3.5l4 4v-11l-4 4z"/></svg>Video</button>
+<button id="eqBtn"><svg viewBox="0 0 24 24"><path d="M7 18h2V6H7v12zm4 4h2V2h-2v20zm-8-8h2v-4H3v4zm12 4h2V6h-2v12zm4-8v4h2v-4h-2z"/></svg>EQ</button>
+<button id="speedBtn" class="x2"><svg viewBox="0 0 24 24"><path d="M20.38 8.57l-1.23 1.85a8 8 0 01-.22 7.58H5.07A8 8 0 0115.58 6.85l1.85-1.23A10 10 0 003.35 19a2 2 0 001.72 1h13.85a2 2 0 001.74-1 10 10 0 00-.27-10.44zm-9.79 6.84a2 2 0 002.83 0l5.66-8.49-8.49 5.66a2 2 0 000 2.83z"/></svg><span id="speedLbl">1.0×</span></button>
+<button id="queueBtn"><svg viewBox="0 0 24 24"><path d="M4 10h12v2H4zm0-4h12v2H4zm0 8h8v2H4zm10 0v6l5-3z"/></svg>Queue</button>
+<button id="moreBtn"><svg viewBox="0 0 24 24"><path d="M6 10a2 2 0 100 4 2 2 0 000-4zm12 0a2 2 0 100 4 2 2 0 000-4zm-6 0a2 2 0 100 4 2 2 0 000-4z"/></svg>More</button>
+<button id="radioBtn" class="x2"><svg viewBox="0 0 24 24"><path d="M3.24 6.15A2 2 0 002 8v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2H8.3l8.26-3.34L15.88 1 3.24 6.15zM7 20a3 3 0 110-6 3 3 0 010 6zm13-8h-2v-2h-2v2H4V8h16v4z"/></svg>Radio</button>
+<button id="sleepBtn" class="x2"><svg viewBox="0 0 24 24"><path d="M12.34 2.02C6.59 1.82 2 6.42 2 12c0 5.52 4.48 10 10 10 3.71 0 6.93-2.02 8.66-5.02-7.51-.25-12.09-8.43-8.32-14.96z"/></svg><span id="sleepLbl">Sleep</span></button>
+<button id="addPlBtn" class="x2"><svg viewBox="0 0 24 24"><path d="M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z"/></svg>Playlist</button>
+<button id="carBtn" class="x2"><svg viewBox="0 0 24 24"><path d="M18.92 6.01A1.5 1.5 0 0017.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-8l-2.08-5.99zM6.5 16a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>Car</button>
+<button id="saveBtn" class="x2" style="display:none"><svg viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>Save</button>
+</div>
+</div>
+<div id="car">
+<button class="btn ghost small" id="carExit">EXIT CAR MODE</button>
+<div id="carArt"></div>
+<div class="carTitle" id="carTitle"></div>
+<div class="carArtist" id="carArtist"></div>
+<div class="carBar"><i id="carProg"></i></div>
+<div class="carCtrls"><button id="carPrev"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button><button id="carPlay" class="carPlay"></button><button id="carNext"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button></div>
+<div class="carRow"><button id="carBack10">−10s</button><button id="carLike">♥</button><button id="carFwd10">+10s</button></div>
+</div>
+<div id="veil"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="dlg hud" id="dlg"></div>
+<div id="toast"></div>
+<script src="app.bundle.js"></script>
+<script src="desktop.js"></script>
+</body>
+</html>

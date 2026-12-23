@@ -1,0 +1,1 @@
+const fs=require('fs'),T=require('terser');T.minify(fs.readFileSync(process.argv[2],'utf8'),{ecma:2020,toplevel:false}).then(r=>fs.writeFileSync(process.argv[3],r.code)).catch(e=>{console.error(e);process.exit(1)});

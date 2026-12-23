@@ -1,0 +1,3 @@
+const fs=require('fs'),T=require('terser'),vm=require('vm');(async()=>{const dir=process.argv[2];const order=fs.readFileSync(dir+'/../ORDER','utf8').trim().split('\n');let out='"use strict"';
+for(const f of order){const src=fs.readFileSync(dir+'/'+f,'utf8');const r=await T.minify(src,{ecma:2020,compress:{passes:1},mangle:true,toplevel:false,format:{comments:false}}).catch(e=>{console.error('MINIFY FAIL',f,e.message,e.line);process.exit(1)});out+='\n;\n// ---- '+f+'\n'+r.code}
+new vm.Script(out,{filename:'app.bundle.js'});fs.writeFileSync(process.argv[3],out);console.log('bundle',order.length,'modules',out.length,'bytes')})();
