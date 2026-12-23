@@ -8,6 +8,8 @@ Get the latest build from the **[dist/](dist/)** folder:
 - `Tunebox.exe` — Windows 64-bit
 - `Tunebox-32bit.exe` — Windows 32-bit
 
+Every older version is in **[releases/](releases/)** — the list there runs newest at the top to oldest at the bottom.
+
 The app's built-in updater (Settings) checks `dist/latest.json` in this repository.
 
 ## Build
